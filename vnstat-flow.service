@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample network traffic counters
+After=network.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/vnstat-flow.py
+StateDirectory=vnstat-flow
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true

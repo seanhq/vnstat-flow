@@ -1,0 +1,8 @@
+[Unit]
+Description=Sample source traffic every minute
+[Timer]
+OnBootSec=10s
+OnUnitActiveSec=60s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

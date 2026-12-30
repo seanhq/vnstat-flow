@@ -1,0 +1,16 @@
+services:
+  vnstat:
+    image: vergoh/vnstat@sha256:2c456080ccd891fd4fee5e767e07d96dbbe7475889d0136aa42755f4965193b9
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      HTTP_BIND: "${HTTP_BIND:-127.0.0.1}"
+      HTTP_PORT: "${HTTP_PORT:-8685}"
+    volumes:
+      - ./dashboard.cgi:/var/www/localhost/htdocs/dashboard.cgi:ro
+      - ./sources.cgi:/var/www/localhost/htdocs/sources.cgi:ro
+      - /var/lib/vnstat-flow:/usage:ro
+      - data:/var/lib/vnstat
+      - /etc/localtime:/etc/localtime:ro
+volumes:
+  data:

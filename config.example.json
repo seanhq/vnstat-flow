@@ -1,0 +1,11 @@
+{
+  "wan": "eth0",
+  "tunnel": "tun0",
+  "exclude_udp_port": null,
+  "exclude_mark": 0,
+  "local_label": "本机",
+  "peers": {
+    "peer1": {"label":"节点 A", "ip":"192.0.2.10"},
+    "peer2": {"label":"节点 B", "ip":"192.0.2.20"}
+  }
+}

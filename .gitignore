@@ -1,0 +1,12 @@
+.env*
+!.env.example
+config.json
+*.nft
+*.log
+*.sqlite*
+state*
+*.bak
+__pycache__/
+data/
+*.pem
+*.key

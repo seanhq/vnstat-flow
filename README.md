@@ -1,1 +1,42 @@
-# vnstat-flow
+# vnStat Flow
+
+中文网络流量面板，适用于通过 Linux 出口转发 IPv4 流量的多个节点。页面支持按来源比较、下载和上传趋势、网卡视图与历史明细。使用 [vergoh/vnstat-docker](https://github.com/vergoh/vnstat-docker) 的镜像和 JSON 接口，独立提供面板和来源统计，不修改上游镜像。
+
+## 安装
+
+需要 Linux、Python 3.9+、systemd、nftables 和 Docker Compose v2。首次部署请选用未占用的端口。主机需要能在 forward 链上看到各节点独立的隧道 IPv4 地址。
+
+1. 复制配置，按实际网络编辑本地文件。示例中的地址属于文档网段。
+
+   ```sh
+   cp config.example.json config.json
+   cp .env.example .env
+   ```
+
+2. 设置出口网卡 wan、隧道网卡 tunnel 和 peers。每个节点使用稳定的英文小写 ID 和唯一 IPv4 地址。local 为保留 ID。标签会出现在页面上。exclude_udp_port 可排除本机隧道的 UDP 端口，exclude_mark 为十进制掩码，用于排除匹配连接标记的入站包和匹配数据包标记的出站包。按网络实际情况配置，否则本机统计可能计入外层隧道流量。
+
+3. 检查并安装。采集器只创建独立的 inet vnstat_flow 表，请先确认没有同名表。预览会显示本地地址，不要公开输出。
+
+   ```sh
+   python3 -m unittest
+   python3 usage.py --preview | sudo nft -c -f -
+   sudo install -m 600 config.json /etc/vnstat-flow.json
+   sudo install -m 644 usage.py /usr/local/lib/vnstat-flow.py
+   sudo install -m 644 vnstat-flow.service vnstat-flow.timer /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now vnstat-flow.timer
+   sudo systemctl start vnstat-flow.service
+   sudo docker compose up -d
+   ```
+
+4. 打开 http://127.0.0.1:8685/dashboard.cgi 。默认仅回环监听。服务没有内置登录，远程访问请使用受限内网或带认证的反向代理。原版页面和 JSON 接口可能显示主机名与网卡信息。
+
+## 维护
+
+- 来源计数每分钟写到 /var/lib/vnstat-flow/state.json，按 UTC 分桶。保留 720 个五分钟桶、96 个小时桶、62 个日桶和 25 个月桶。网卡历史由 vnStat 单独维护。采样跨越边界时增量计入采样结束的时间桶。
+- 修改地址或接口时先停止 timer 并运行一次 service 保存计数。备份状态文件，更新 /etc/vnstat-flow.json 后仅删除本项目的表（sudo nft delete table inet vnstat_flow），再启动 service 和 timer。删除节点会移除该节点的历史。不要将已用 ID 分配给其他节点。
+- 本地 config.json、.env、运行状态、数据库及备份均不应提交。不要在公开问题中粘贴真实配置和截图。
+
+## 许可证与上游项目
+
+本仓库的面板和采集代码采用 [MIT 许可证](LICENSE)。[vnStat](https://github.com/vergoh/vnstat) 与 [vnstat-docker](https://github.com/vergoh/vnstat-docker) 是独立的上游项目，分别适用各自的许可证。本仓库不包含它们的源码或镜像。
