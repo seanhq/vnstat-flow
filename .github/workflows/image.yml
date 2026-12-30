@@ -18,7 +18,7 @@ jobs:
         run: |
           python3 -m unittest
           docker compose config -q
-          docker build -t flow .
+          docker build --provenance=false -t flow .
           docker run --rm --network none flow sh -ec 'for f in dashboard sources live; do perl -c /var/www/localhost/htdocs/$f.cgi; done'
       - name: Push to GitHub Container Registry
         env:
@@ -37,3 +37,12 @@ jobs:
             docker tag flow "$image:$tag"
             docker push "$image:$tag"
           done
+      - name: Export tested image if the registry is unavailable
+        if: failure()
+        run: docker save flow:latest | gzip > vnstat-flow.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: failure() && hashFiles('vnstat-flow.tar.gz') != ''
+        with:
+          name: vnstat-flow-linux-amd64
+          path: vnstat-flow.tar.gz
+          retention-days: 7
