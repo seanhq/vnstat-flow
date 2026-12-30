@@ -18,6 +18,7 @@ main{padding:24px 27px;margin-bottom:18px}h2{margin:0;font-size:18px}.stats{padd
 <div id="total">—</div><div class="keys" id="dirs"></div><div class="track" id="track"></div></div>
 <section id="compare"></section>
 <main><nav><div><h2 id="selected">流量趋势</h2><small id="addr"></small></div><select id="iface" aria-label="查看来源"></select></nav>
+<div id="live" role="status" style="margin-top:16px;background:#f1f6fc;border-radius:12px;padding:13px 16px">等待实时采样…</div>
 <div id="cards" class="stats"></div><div class="row"><div class="keys"><small><i style="--c:#3776ef"></i>下载</small><small><i style="--c:#0aa695"></i>上传</small></div><div id="tabs" class="seg"></div></div>
 <canvas id="plot" aria-label="下载与上传趋势，详细数据见下表"></canvas><div id="detail"></div></main>
 <main><div class="row"><h2>流量明细</h2><small>UTC · <span id="period"></span></small></div>
@@ -36,7 +37,24 @@ let span='day';
 
 $('span').onclick=e=>{if(e.target.dataset.s){span=e.target.dataset.s;render()}};
 $('compare').onclick=e=>{let b=e.target.closest('button');if(b){$('iface').value=b.dataset.name;offset=0;render()}};
+let latest=null;
+function showLive(){
+ const id=$('iface').value;
+ const item=id.startsWith('net:')?latest?.networks?.[names[id]]:latest?.sources?.[id];
+ $('live').textContent=item?'当前速率　↓ '+fmt(item.rx)+'/s　 ↑ '+fmt(item.tx)+'/s　 ·　约 2 秒采样':'实时速率暂不可用';
+}
+async function poll(){
+ if(!document.hidden){
+  try{
+   const r=await fetch('/live.cgi',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+   latest=r.ok?await r.json():null;
+  }catch{latest=null}
+  showLive()
+ }
+ setTimeout(poll,2000)
+}
 function render(){
+showLive();
 if(!data)return;
 let item=data.find(i=>i.name===$('iface').value),t=item.traffic;
 const parts=Object.keys(colors).map(name=>{
@@ -107,6 +125,6 @@ for(let [i,item] of b.interfaces.entries()){
 }
 if(data.some(x=>x.name===previous))menu.value=previous;
 $('since').textContent='自 '+iso({timestamp:a.start}).slice(0,16).replace('T',' ')+' UTC 开始采样 · 点击来源查看趋势';render()}catch{$('status').textContent='更新失败，稍后自动重试'}}
-refresh();setInterval(refresh,60000)
+refresh();poll();setInterval(refresh,60000)
 </script></html>
 HTML

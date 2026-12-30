@@ -1,0 +1,3 @@
+FROM vergoh/vnstat@sha256:2c456080ccd891fd4fee5e767e07d96dbbe7475889d0136aa42755f4965193b9
+LABEL org.opencontainers.image.source="https://github.com/seanhq/vnstat-flow"
+COPY dashboard.cgi sources.cgi live.cgi /var/www/localhost/htdocs/

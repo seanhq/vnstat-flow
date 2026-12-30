@@ -14,9 +14,13 @@
 
 <img src="docs/mobile.png" alt="手机端的节点列表和流量趋势" width="360">
 
+## dev 实时预览
+
+当前分支每约 2 秒更新选中来源或网卡的收发速率。后台标签页暂停轮询，9 秒没有新快照则显示不可用。历史数据仍按分钟采集。速率需要两次连续采样，重启或计数器归零时会跳过无效区间。
+
 ## 安装
 
-需要 Linux、Python 3.9+、systemd、nftables 和 Docker Compose v2。首次部署请选用未占用的端口。主机需要能在 forward 链上看到各节点独立的隧道 IPv4 地址。
+需要 Linux、Python 3.11+、systemd、nftables 和 Docker Compose v2。首次部署请选用未占用的端口。主机需要能在 forward 链上看到各节点独立的隧道 IPv4 地址。
 
 1. 复制配置，按实际网络编辑本地文件。示例中的地址属于文档网段。
 
@@ -35,13 +39,34 @@
    sudo install -m 600 config.json /etc/vnstat-flow.json
    sudo install -m 644 usage.py /usr/local/lib/vnstat-flow.py
    sudo install -m 644 vnstat-flow.service vnstat-flow.timer /etc/systemd/system/
+   sudo install -m 644 live.py /usr/local/lib/vnstat-flow-live.py
+   sudo install -m 644 vnstat-flow-live.service /etc/systemd/system/
    sudo systemctl daemon-reload
    sudo systemctl enable --now vnstat-flow.timer
    sudo systemctl start vnstat-flow.service
+   sudo systemctl enable --now vnstat-flow-live.service
    sudo docker compose up -d
    ```
 
 4. 打开 http://127.0.0.1:8685/dashboard.cgi 。默认仅回环监听。服务没有内置登录，远程访问请使用受限内网或带认证的反向代理。原版页面和 JSON 接口可能显示主机名与网卡信息。
+
+## 镜像与更新
+
+网页容器从 FLOW_IMAGE 加载，默认值为 ghcr.io/seanhq/vnstat-flow:dev。镜像未发布或暂时无法拉取时，在项目目录运行以下命令本地构建。
+
+```sh
+sudo docker build -t vnstat-flow:local .
+sudo env FLOW_IMAGE=vnstat-flow:local docker compose up -d
+```
+
+首次从旧版迁移请先安装上述实时采集服务，并采用本分支 compose.yaml，去掉旧版 CGI 文件挂载。历史采样和实时采样都运行在宿主机，网页容器只读挂载快照，无需 NET_ADMIN。宿主机脚本有变化时需单独更新并重启对应服务。
+
+GitHub Actions 在 dev 推送时构建 linux/amd64 开发镜像，在 v1.2.3 格式的版本标签上发布版本镜像和 latest。开发版不会覆盖 latest。首次发布需检查 GHCR 包可见性和 Actions 写入权限。更换已发布的网页镜像时，在 .env 修改 FLOW_IMAGE，然后执行以下命令。
+
+```sh
+sudo docker compose pull
+sudo docker compose up -d
+```
 
 ## 维护
 
