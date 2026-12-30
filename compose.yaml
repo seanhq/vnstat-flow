@@ -3,6 +3,9 @@ services:
     image: ${FLOW_IMAGE:-ghcr.io/seanhq/vnstat-flow:dev}
     network_mode: host
     restart: unless-stopped
+    env_file:
+      - path: /etc/vnstat-flow.env
+        required: false
     environment:
       HTTP_BIND: "${HTTP_BIND:-127.0.0.1}"
       HTTP_PORT: "${HTTP_PORT:-8685}"

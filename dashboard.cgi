@@ -21,11 +21,21 @@ main{padding:24px 27px;margin-bottom:18px}h2{margin:0;font-size:18px}.stats{padd
 <div id="live" role="status" style="margin-top:16px;background:#f1f6fc;border-radius:12px;padding:13px 16px">等待实时采样…</div>
 <div id="cards" class="stats"></div><div class="row"><div class="keys"><small><i style="--c:#3776ef"></i>下载</small><small><i style="--c:#0aa695"></i>上传</small></div><div id="tabs" class="seg"></div></div>
 <canvas id="plot" aria-label="下载与上传趋势，详细数据见下表"></canvas><div id="detail"></div></main>
-<main><div class="row"><h2>流量明细</h2><small>UTC · <span id="period"></span></small></div>
+<main><div class="row"><h2>流量明细</h2><small><span class="zone"></span> · <span id="period"></span></small></div>
 <table><thead><tr><th>时间</th><th>下载</th><th>上传</th><th>合计</th></tr></thead><tbody id="rows"></tbody></table><div class="row"><button id="prev">← 较新</button><small id="page"></small><button id="next">较早 →</button></div></main>
-<footer><div class="row"><span id="since"></span><a href="/">原版面板 ↗</a></div>按服务器时间 UTC 统计 · 按来源每分钟更新，网卡每 5 分钟更新<br>节点仅统计通过出口转发的 IPv4 流量。本机统计出口网卡的本地收发。来源合计可能与网卡总量不同。</footer>
+<footer><div class="row"><span id="since"></span><a href="/">原版面板 ↗</a></div>按 <span class="zone"></span> 统计 · 按来源每分钟更新，网卡每 5 分钟更新<br>节点仅统计通过出口转发的 IPv4 流量。本机统计出口网卡的本地收发。来源合计可能与网卡总量不同。</footer>
 <script>
-const $=s=>document.getElementById(s),fmt=n=>{let i=Math.min(5,Math.floor(Math.log2(Math.max(n,1))/10));return +(n/1024**i).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB','PiB'][i]},iso=r=>new Date(r.timestamp*1000).toISOString(),sum=r=>r.rx+r.tx;
+const $=s=>document.getElementById(s),fmt=n=>{let i=Math.min(5,Math.floor(Math.log2(Math.max(n,1))/10));return +(n/1024**i).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB','PiB'][i]},sum=r=>r.rx+r.tx;
+let clock, zone;
+function iso(row){
+ const p=Object.fromEntries(clock.formatToParts(row.timestamp*1000).map(v=>[v.type,v.value]));
+ return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;
+}
+function setZone(name){
+ zone=name || 'UTC';
+ clock=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ document.querySelectorAll('.zone').forEach(el=>el.textContent=zone);
+}
 const modes={fiveminute:['近 1 小时',12,'5 分钟'],hour:['近 24 小时',24,'小时'],day:['近 30 天',30,'日'],month:['近 12 个月',12,'月']};
 let mode='fiveminute',data,offset=0,points=[];
 function label(r,full=false){let t=iso(r);return mode==='month'?t.slice(0,7):mode==='day'?t.slice(5,10):t.slice(full&&mode==='hour'?5:11,16).replace('T',' ')}
@@ -73,7 +83,7 @@ $('compare').innerHTML=parts.map(p=>{
 $('selected').textContent=names[item.name]+' · 流量趋势';$('addr').textContent=ips[item.name]||'网卡总量';
 $('cards').innerHTML=[['今日',t.day.at(-1)],['本月',t.month.at(-1)],['采集以来',t.total]].map(([name,r])=>'<div><small>'+name+'</small><strong>'+(r?fmt(sum(r)):'—')+'</strong></div>').join('');
 const stale=Date.now()/1000-item.updated.timestamp>(ips[item.name]?180:660);
-$('status').textContent=(stale?'数据延迟 · ':'已更新 · ')+iso(item.updated).slice(11,16)+' UTC';
+$('status').textContent=(stale?'数据延迟 · ':'已更新 · ')+iso(item.updated).slice(11,16)+' '+zone;
 $('status').style.setProperty('--state',stale?'#ed9525':'#13b49a');
 $('tabs').innerHTML=Object.keys(modes).map(k=>'<button data-key="'+k+'" class="'+(mode===k?'active':'')+'">'+modes[k][0]+'</button>').join('');
 let all=t[mode].slice().sort((a,b)=>b.timestamp-a.timestamp);
@@ -109,6 +119,7 @@ $('plot').onpointerleave=()=>draw();window.onresize=()=>draw();
 $('tabs').onclick=e=>{if(e.target.dataset.key){mode=e.target.dataset.key;offset=0;render()}};
 $('iface').onchange=()=>{offset=0;render()};$('prev').onclick=()=>{offset-=8;render()};$('next').onclick=()=>{offset+=8;render()};
 async function refresh(){try{let [a,b]=await Promise.all(['/sources.cgi','/json.cgi'].map(async url=>(await fetch(url,{cache:'no-store'})).json()));
+setZone(a.timezone);
 const menu=$('iface'), previous=menu.value;
 menu.replaceChildren();
 colors=Object.create(null);names=Object.create(null);ips=Object.create(null);
@@ -124,7 +135,7 @@ for(let [i,item] of b.interfaces.entries()){
  names[key]=item.name; menu.add(new Option(item.name,key));data.push({...item,name:key})
 }
 if(data.some(x=>x.name===previous))menu.value=previous;
-$('since').textContent='自 '+iso({timestamp:a.start}).slice(0,16).replace('T',' ')+' UTC 开始采样 · 点击来源查看趋势';render()}catch{$('status').textContent='更新失败，稍后自动重试'}}
+$('since').textContent='自 '+iso({timestamp:a.start}).slice(0,16).replace('T',' ')+' '+zone+' 开始采样 · 点击来源查看趋势';render()}catch{$('status').textContent='更新失败，稍后自动重试'}}
 refresh();poll();setInterval(refresh,60000)
 </script></html>
 HTML

@@ -3,7 +3,8 @@ Description=Sample network traffic counters
 After=network.target
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -I /usr/local/lib/vnstat-flow.py
+EnvironmentFile=-/etc/vnstat-flow.env
+ExecStart=/usr/bin/python3 -E -s /usr/local/lib/vnstat-flow/usage.py
 StateDirectory=vnstat-flow
 ProtectSystem=strict
 ProtectHome=yes

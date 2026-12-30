@@ -1,5 +1,6 @@
 """Sample the dedicated nftables table. Never modify other tables."""
-import datetime, ipaddress, json, pathlib, re, subprocess, sys, time
+import ipaddress, json, pathlib, re, subprocess, sys, time
+from flowtime import buckets, zone_name
 P = pathlib.Path
 preview = sys.argv[1:] == ['--preview']
 cfg = json.loads(P('config.json' if preview else '/etc/vnstat-flow.json').read_text())
@@ -53,7 +54,8 @@ boot=P('/proc/sys/kernel/random/boot_id').read_text().strip()
 state=P('/var/lib/vnstat-flow/state.json')
 db=json.loads(state.read_text()) if state.exists() else dict(start=now,interfaces=[])
 prev=db.get('last',{}) if not created and db.get('boot')==boot else {}
-month=int(datetime.datetime.fromtimestamp(now,datetime.UTC).replace(day=1,hour=0,minute=0,second=0).timestamp())
+db["timezone"] = zone_name()
+periods = buckets(now,db["timezone"])
 old = {i['name']:i for i in db['interfaces']}
 db['interfaces'] = []
 for name in [*peers, 'local']:
@@ -63,7 +65,7 @@ for name in [*peers, 'local']:
     item['updated']=dict(timestamp=now)
     t=item['traffic']
     targets=[t['total']]
-    for mode,stamp,limit in [('fiveminute',now//300*300,720),('hour',now//3600*3600,96),('day',now//86400*86400,62),('month',month,25)]:
+    for mode,stamp,limit in periods:
         rows=t.setdefault(mode,[])
         if not rows or rows[-1]['timestamp']!=stamp:
             rows.append(dict(timestamp=stamp,rx=0,tx=0))
