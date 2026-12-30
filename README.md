@@ -2,6 +2,18 @@
 
 中文网络流量面板，适用于通过 Linux 出口转发 IPv4 流量的多个节点。页面支持按来源比较、下载和上传趋势、网卡视图与历史明细。使用 [vergoh/vnstat-docker](https://github.com/vergoh/vnstat-docker) 的镜像和 JSON 接口，独立提供面板和来源统计，不修改上游镜像。
 
+## 面板预览
+
+以下截图使用模拟数据生成，节点、时间和流量均为示例。
+
+### 桌面端
+
+![桌面端的来源占比、节点卡片与上传下载趋势](docs/desktop.png)
+
+### 手机端
+
+<img src="docs/mobile.png" alt="手机端的节点列表和流量趋势" width="360">
+
 ## 安装
 
 需要 Linux、Python 3.9+、systemd、nftables 和 Docker Compose v2。首次部署请选用未占用的端口。主机需要能在 forward 链上看到各节点独立的隧道 IPv4 地址。
