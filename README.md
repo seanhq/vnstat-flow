@@ -14,7 +14,7 @@
 
 <img src="docs/mobile.png" alt="手机端的节点列表和流量趋势" width="360">
 
-## dev 实时预览
+## 实时预览
 
 当前分支每约 2 秒更新选中来源或网卡的收发速率。后台标签页暂停轮询，9 秒没有新快照则显示不可用。历史数据仍按分钟采集。速率需要两次连续采样，重启或计数器归零时会跳过无效区间。
 
@@ -66,7 +66,7 @@ sudo docker compose up -d --force-recreate
 
 ## 镜像与更新
 
-网页容器从 FLOW_IMAGE 加载，默认值为 ghcr.io/seanhq/vnstat-flow:dev。镜像未发布或暂时无法拉取时，在项目目录运行以下命令本地构建。
+网页容器从 FLOW_IMAGE 加载，默认值为 ghcr.io/seanhq/vnstat-flow:v1.0.0。镜像未发布或暂时无法拉取时，在项目目录运行以下命令本地构建。
 
 ```sh
 sudo docker build -t vnstat-flow:local .
@@ -75,7 +75,7 @@ sudo env FLOW_IMAGE=vnstat-flow:local docker compose up -d
 
 首次从旧版迁移请先安装上述实时采集服务，并采用本分支 compose.yaml，去掉旧版 CGI 文件挂载。历史采样和实时采样都运行在宿主机，网页容器只读挂载快照，无需 NET_ADMIN。宿主机脚本有变化时需单独更新并重启对应服务。
 
-GitHub Actions 在 dev 推送时构建 linux/amd64 开发镜像，在 v1.2.3 格式的版本标签上发布版本镜像和 latest。开发版不会覆盖 latest。首次发布需检查 GHCR 包可见性和 Actions 写入权限。更换已发布的网页镜像时，在 .env 修改 FLOW_IMAGE，然后执行以下命令。
+GitHub Actions 在 dev 推送时构建 linux/amd64 开发镜像，在 main 分支更新 VERSION 或推送 v1.2.3 格式的版本标签时发布版本镜像和 latest。开发版不会覆盖 latest。首次发布需检查 GHCR 包可见性和 Actions 写入权限。更换已发布的网页镜像时，在 .env 修改 FLOW_IMAGE，然后执行以下命令。
 
 ```sh
 sudo docker compose pull

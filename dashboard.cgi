@@ -14,8 +14,31 @@ section b{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsi
 section span{grid-area:2/1;justify-self:start;padding:2px 6px}
 section strong{grid-area:1/2}
 section small{grid-area:2/2;text-align:right}main{margin-bottom:12px}h2{font-size:16px}.stats{gap:6px}.stats div+div{padding-left:7px}.stats strong{font-size:clamp(12px,3.6vw,17px)}#tabs{width:100%}#tabs button{flex:1;padding:6px 0;font-size:12px}canvas{height:185px}table{font-size:12px}td,th{padding:10px 1px}#detail{font-size:11px}select{max-width:52%}}
+body{background:#f6f5eb linear-gradient(#eaf4ed,#faf7ed 780px) no-repeat;color:#253f3a}
+.brand{font-size:19px;letter-spacing:.04em}.brand svg{background:#347258;border-radius:50% 50% 50% 14%;padding:5px}
+.brand small{letter-spacing:.14em}small,footer,a,#status,#detail,th{color:#516d65}
+.hero{background:linear-gradient(90deg,#fff9e8bc,#fff9e852 35%,transparent 62%),url(/meadow.webp) center 54%/cover #def0ef;color:#183e37;padding:clamp(22px,3vw,38px);min-height:clamp(245px,26vw,318px);display:flex;flex-direction:column;justify-content:center;box-shadow:0 8px 24px #39593212}
+#waves{display:none}.hero h1,.hero .keys,.hero em{color:#224f45}.hero h1{font-weight:650}.hero .row{justify-content:start;gap:24px}
+.hero .keys{font-weight:600;gap:15px;margin-bottom:14px}.hero strong{font-size:clamp(40px,5vw,62px);letter-spacing:-.045em}
+.track{width:37%;background:#fff9;height:6px}
+.hero .seg{background:#fffdf0bc;color:#355a4d}.seg,select{color:#36594c;background:#edf1e8}
+.seg button.active,.seg button.active:hover{background:#336b55;color:white}
+button:hover:not(:disabled){background:#e6efe3}
+main,section button{background:#fffef8;border-color:#dce5d8;box-shadow:0 5px 15px #3a503508}
+section button{background:linear-gradient(130deg,color-mix(in srgb,var(--c) 9%,#fffef8),#fffef8 86%)}
+section i,.keys i{border-radius:90% 10% 85% 15%;width:11px;height:11px}
+section span{background:#ffffffbf;color:#43635a}
+#live{background:#edf5e8!important;color:#285940;border-left:4px solid #83ae73;font-weight:550}
+.stats,.stats div+div,th,td{border-color:#e3e9dd}tbody tr:hover{background:#eff4e9}
+h2{font-family:Georgia,"Songti SC",serif}a{color:#29674c}
+@media(max-width:700px){
+.hero{padding:20px 17px 124px;background:linear-gradient(#e8f6f8 0%,#e8f6f8e6 24%,transparent 67%),url(/meadow.webp) 82% bottom/auto 72% no-repeat #e8f6f8}
+.hero .row{gap:6px;justify-content:space-between}.hero strong{font-size:36px;margin-top:0}
+.hero .keys{background:#fffef2df;width:fit-content;flex-wrap:wrap;gap:3px 13px;padding:4px 9px;border-radius:9px;margin:0 0 8px}
+.track{width:48%}.brand{font-size:15px}#status{font-size:10px;text-align:right}header{gap:4px}.brand{white-space:nowrap}
+}
 </style>
-<header><div class="brand"><svg viewBox="0 0 32 32"><path d="M2 18h6l5-12 6 21 5-13h6" fill="none" stroke="#71ebd6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>流量总览 <small> /　vnStat</small></div><span id="status">正在连接</span></header>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#e4edaf" d="M6 23Q1 7 27 5Q26 28 6 23"/><path d="M4 27Q12 17 21 11M12 19L12 13M12 19H20" stroke="#367354" stroke-width="2" fill="none"/></svg>流量总览 <small> /　vnStat</small></div><span id="status">正在连接</span></header>
 <div class="hero">
 <svg id="waves" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ink"><stop stop-color="#68a8ff" stop-opacity="0"/><stop offset=".42" stop-color="#538fff"/><stop offset=".77" stop-color="#63f4dc"/><stop offset="1" stop-color="#a8cfff"/></linearGradient></defs></svg>
 <div class="row"><h1>来源流量合计</h1><div class="seg" id="span"><button data-s="day" class="active">今日</button><button data-s="month">本月</button><button data-s="total">累计</button></div></div>
@@ -23,7 +46,7 @@ section small{grid-area:2/2;text-align:right}main{margin-bottom:12px}h2{font-siz
 <section id="compare"></section>
 <main><nav><div><h2 id="selected">流量趋势</h2><small id="addr"></small></div><select id="iface" aria-label="查看来源"></select></nav>
 <div id="live" role="status" style="margin-top:16px;background:#f1f6fc;border-radius:12px;padding:13px 16px">等待实时采样…</div>
-<div id="cards" class="stats"></div><div class="row"><div class="keys"><small><i style="--c:#3776ef"></i>下载</small><small><i style="--c:#0aa695"></i>上传</small></div><div id="tabs" class="seg"></div></div>
+<div id="cards" class="stats"></div><div class="row"><div class="keys"><small><i style="--c:#4381b3"></i>下载</small><small><i style="--c:#409260"></i>上传</small></div><div id="tabs" class="seg"></div></div>
 <canvas id="plot" aria-label="下载与上传趋势，详细数据见下表"></canvas><div id="detail"></div></main>
 <main><div class="row"><h2>流量明细</h2><small><span class="zone"></span> · <span id="period"></span></small></div>
 <table><thead><tr><th>时间</th><th>下载</th><th>上传</th><th>合计</th></tr></thead><tbody id="rows"></tbody></table><div class="row"><button id="prev">← 较新</button><small id="page"></small><button id="next">较早 →</button></div></main>
@@ -101,13 +124,13 @@ function draw(index=points.length-1){
 let c=$('plot'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;let g=c.getContext('2d');g.scale(d,d);
 let max=Math.max(1,...points.flatMap(p=>[p.rx,p.tx])),scale=1024**Math.floor(Math.log2(max)/10),top=Math.ceil(max/scale*1.05)*scale,base=h-28,left=68,step=(w-left-23)/Math.max(1,points.length-1);
 const x=i=>points.length===1?w/2:left+i*step,y=v=>base-v/top*(base-14);
-g.font='11px system-ui';g.fillStyle='#65738a';
-for(let i=0;i<=4;i++){let v=top*i/4;g.fillText(fmt(v),0,y(v)+4);g.fillStyle='#e7edf5';g.fillRect(left,y(v),w-left,1);g.fillStyle='#65738a'}
+g.font='11px system-ui';g.fillStyle='#50695f';
+for(let i=0;i<=4;i++){let v=top*i/4;g.fillText(fmt(v),0,y(v)+4);g.fillStyle='#e2e9db';g.fillRect(left,y(v),w-left,1);g.fillStyle='#50695f'}
 g.textAlign='center';
 points.forEach((p,i)=>{if(i%Math.ceil(62/step)===0)g.fillText(label(p),x(i),h-6)});
 let p=points[index];if(!p){$('detail').textContent='等待采样';return}
 if(points.length>1)g.fillStyle='#b5c4d9';if(points.length>1)g.fillRect(x(index),9,1,base-9);
-for(let [k,color] of [['rx','#3776ef'],['tx','#0aa695']]){
+for(let [k,color] of [['rx','#4381b3'],['tx','#409260']]){
  if(points.length===1){
   const h=base-y(p[k]);g.fillStyle=color;g.beginPath();g.roundRect(x(0)+(k==='rx'?-41:5),base-h,36,h,[5,5,0,0]);g.fill();continue
  }
@@ -130,7 +153,7 @@ colors=Object.create(null);names=Object.create(null);ips=Object.create(null);
 data=[];
 for(let [i,item] of a.interfaces.entries()){
  const key=item.name;
- colors[key]=['#6097ff','#ae91ff','#36cfb1','#ffa960','#eb779f'][i%5];
+ colors[key]=['#518bb7','#ce784c','#579355','#ffa960','#eb779f'][i%5];
  names[key]=item.label; ips[key]='来源统计';
  menu.add(new Option(item.label,key));data.push(item)
 }

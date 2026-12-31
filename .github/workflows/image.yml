@@ -1,7 +1,7 @@
 name: Build dashboard image
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -10,6 +10,8 @@ permissions:
 jobs:
   image:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,6 +23,7 @@ jobs:
           docker build --provenance=false -t flow .
           docker run --rm --network none flow sh -ec 'for f in dashboard sources live; do perl -c /var/www/localhost/htdocs/$f.cgi; done'
       - name: Push to GitHub Container Registry
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -29,6 +32,14 @@ jobs:
           tags=("sha-$GITHUB_SHA")
           if [[ "$GITHUB_REF" == refs/heads/dev ]]; then
             tags+=(dev)
+          elif [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then
+            version=$(cat VERSION)
+            [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            existing=$(git ls-remote --tags origin "refs/tags/$version")
+            if [[ -z "$existing" ]]; then
+              tags+=("$version" latest)
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+            fi
           elif [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_TYPE" == tag ]]; then
             tags+=("$GITHUB_REF_NAME" latest)
           fi
@@ -46,3 +57,19 @@ jobs:
           name: vnstat-flow-linux-amd64
           path: vnstat-flow.tar.gz
           retention-days: 7
+
+  release:
+    needs: image
+    if: needs.image.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish GitHub release for the tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.image.outputs.version }}
+        run: |
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "vnStat Flow $VERSION" --generate-notes \
+            --notes "Docker image: ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"

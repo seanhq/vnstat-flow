@@ -1,6 +1,6 @@
 services:
   vnstat:
-    image: ${FLOW_IMAGE:-ghcr.io/seanhq/vnstat-flow:dev}
+    image: ${FLOW_IMAGE:-ghcr.io/seanhq/vnstat-flow:v1.0.0}
     network_mode: host
     restart: unless-stopped
     env_file:
