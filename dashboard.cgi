@@ -32,7 +32,8 @@ section span{background:#ffffffbf;color:#43635a}
 .stats,.stats div+div,th,td{border-color:#e3e9dd}tbody tr:hover{background:#eff4e9}
 h2{font-family:Georgia,"Songti SC",serif}a{color:#29674c}
 @media(max-width:700px){
-.hero{padding:20px 17px 124px;background:linear-gradient(#e8f6f8 0%,#e8f6f8e6 24%,transparent 67%),url(/meadow.webp) 82% bottom/auto 72% no-repeat #e8f6f8}
+.hero{padding:20px 17px 124px;background:#e8f6f8}
+.hero::before{content:"";position:absolute;inset:28% 0 0;z-index:-1;pointer-events:none;background:linear-gradient(#e8f6f8 2%,#e8f6f8cc 20%,transparent 56%),url(/meadow.webp) 82% bottom/cover no-repeat}
 .hero .row{gap:6px;justify-content:space-between}.hero strong{font-size:36px;margin-top:0}
 .hero .keys{background:#fffef2df;width:fit-content;flex-wrap:wrap;gap:3px 13px;padding:4px 9px;border-radius:9px;margin:0 0 8px}
 .track{width:48%}.brand{font-size:15px}#status{font-size:10px;text-align:right}header{gap:4px}.brand{white-space:nowrap}
